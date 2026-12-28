@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AHZA Owner Executor</title>
+<style>
+body { font-family: sans-serif; background: #111; color: #fff; max-width: 600px; margin: 40px auto; padding: 0 15px; }
+input, textarea { width: 100%; box-sizing: border-box; padding: 10px; margin: 8px 0; border-radius: 8px; border: 1px solid #444; background: #222; color: #fff; font-size: 16px; }
+textarea { height: 200px; font-family: monospace; }
+button { width: 100%; padding: 14px; border: none; border-radius: 8px; background: #00a2ff; color: #fff; font-size: 18px; font-weight: bold; }
+#msg { margin-top: 10px; text-align: center; }
+</style>
+</head>
+<body>
+<h2>AHZA OWNER EXECUTOR</h2>
+<input type="password" id="pass" placeholder="Password rahasia">
+<textarea id="code" placeholder="print('halo dari HP!')"></textarea>
+<button onclick="kirim()">EXECUTE KE GAME</button>
+<div id="msg"></div>
+<script>
+function kirim() {
+fetch('api.php', {
+  method: 'POST',
+  headers: {'Content-Type': 'application/json'},
+  body: JSON.stringify({ pass: document.getElementById('pass').value, code: document.getElementById('code').value })
+})
+.then(r => r.json())
+.then(d => { document.getElementById('msg').textContent = d.ok ? 'Terkirim! Game akan execute dalam 2 detik.' : 'Password salah!'; })
+.catch(() => { document.getElementById('msg').textContent = 'Gagal kirim, cek koneksi.'; });
+}
+</script>
+</body>
+</html>
