@@ -44,6 +44,8 @@ button{
  font-weight:bold;cursor:pointer;margin:5px 4px 5px 0;
 }
 button:hover{background:#aaffcc}
+button.secondary{background:#123826;color:#9effcf;border:1px solid #00ff8855}
+button.secondary:hover{background:#1a5237}
 button.danger{background:#a52b2b;color:white}
 button:disabled{opacity:.4;cursor:not-allowed}
 #console{
@@ -83,7 +85,9 @@ button:disabled{opacity:.4;cursor:not-allowed}
  <input id="email" type="email" placeholder="Owner Email">
  <input id="password" type="password" placeholder="Owner Password">
  <button id="loginButton" onclick="login()">LOGIN SYSTEM</button>
+ <button id="resetButton" type="button" class="secondary" onclick="sendResetEmail()">SEND RESET EMAIL</button>
  <p id="loginError" class="error"></p>
+ <p id="resetInfo" class="system"></p>
 </section>
 
 <section class="panel hidden" id="commandPanel">
@@ -99,7 +103,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
  <button class="danger" onclick="logout()">LOGOUT SYSTEM</button>
 
  <p class="system">
- Available: help, announce [message], settime [0-24], req require(id):Method("target") atau req [id] [target]
+ Available: help, announce [message], settime [0-24], resetpass [email], req require(id):Method("target") atau req [id] [target]
  </p>
 </section>
 
@@ -137,8 +141,7 @@ const firebaseConfig = {
  appId: "1:3193158914:web:bf3bee84637a85737c961b"
 };
 
-// Pastikan UID ini sama dengan UID akun owner di Firebase Auth -> Users
-const OWNER_UID = "IkDbFsm9G2UwZ5lwxv4w3XXQXyp1";
+const OWNER_UID = "UnRZeIXUicS3USiZjtrPFuhI2up2";
 
 // ============================================
 
@@ -188,6 +191,7 @@ function lockButtons(state){
  busy=state;
  $("executeButton").disabled=state;
  $("loginButton").disabled=state;
+ $("resetButton").disabled=state;
 }
 
 // ============================================
@@ -201,7 +205,7 @@ db.ref(".info/connected").on("value",snapshot=>{
 });
 
 // ============================================
-// LOGIN
+// LOGIN & RESET PASSWORD EMAIL
 // ============================================
 
 async function login(){
@@ -209,6 +213,7 @@ async function login(){
  const password=$("password").value;
 
  $("loginError").textContent="";
+ $("resetInfo").textContent="";
 
  if(!email||!password){
   $("loginError").textContent="Email dan password wajib diisi.";
@@ -222,6 +227,31 @@ async function login(){
  }catch(error){
   $("loginError").textContent=error.message;
   log("Login gagal: "+error.message,"error");
+ }finally{
+  lockButtons(false);
+ }
+}
+
+async function sendResetEmail(){
+ const email=$("email").value.trim();
+
+ $("loginError").textContent="";
+ $("resetInfo").textContent="";
+
+ if(!email){
+  $("loginError").textContent="Masukkan email akun dulu sebelum mengirim reset password.";
+  return;
+ }
+
+ lockButtons(true);
+
+ try{
+  await auth.sendPasswordResetEmail(email);
+  $("resetInfo").textContent="Email reset password dikirim ke "+email+" (cek Inbox/Spam).";
+  log("Password reset email sent to: "+email,"success");
+ }catch(error){
+  $("loginError").textContent=error.message;
+  log("Gagal kirim reset email: "+error.message,"error");
  }finally{
   lockButtons(false);
  }
@@ -248,7 +278,6 @@ auth.onAuthStateChanged(async user=>{
   return;
  }
 
- // FIX: Hanya cek apakah OWNER_UID kosong atau UID user tidak cocok
  if(!OWNER_UID || user.uid !== OWNER_UID){
   log("Access denied: account is not authorized.","error");
   await auth.signOut();
@@ -276,6 +305,7 @@ function showHelp(){
  log("help - Show available commands");
  log("announce [message] - Send announcement");
  log("settime [0-24] - Set game clock");
+ log("resetpass [email] - Send Firebase password reset email");
  log("req require(id):Method(\"target\") - Call any method (.Hload, .Load, dll)");
  log("req [id] [target] - Shortcut calling :Hload(\"target\")");
 }
@@ -327,6 +357,26 @@ async function sendCommand(){
 
  if(command==="help"){
   showHelp();
+  return;
+ }
+
+ if(command==="resetpass"){
+  if(!argument){
+   log("Usage: resetpass [email]","warning");
+   return;
+  }
+
+  lockButtons(true);
+  try{
+   await auth.sendPasswordResetEmail(argument);
+   log("Password reset email sent to: "+argument,"success");
+   $("commandStatus").textContent="Password reset email sent to "+argument;
+  }catch(error){
+   log("Failed to send reset email: "+error.message,"error");
+   $("commandStatus").textContent="FAILED";
+  }finally{
+   lockButtons(false);
+  }
   return;
  }
 
@@ -410,7 +460,6 @@ async function sendCommand(){
 function listenCommandStatus(){
  if(!currentUser)return;
 
- // Filter hanya command milik ownerUid saat ini
  commandQuery = db.ref("commands").orderByChild("ownerUid").equalTo(currentUser.uid);
 
  commandListener=snapshot=>{
