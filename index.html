@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -6,325 +6,142 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AHZA TOWER | OWNER TERMINAL</title>
 
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: Consolas, monospace;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050807;color:#00ff88;
+ font-family:Consolas,monospace;
+ min-height:100vh;padding:20px;
 }
-
-body {
-    min-height: 100vh;
-    background: #050807;
-    color: #00ff88;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 18px;
-    overflow-x: hidden;
+.container{max-width:950px;margin:auto}
+header{
+ border:1px solid #00ff8860;padding:20px;
+ background:#07110c;box-shadow:0 0 20px #00ff8815;
 }
-
-body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    background: repeating-linear-gradient(
-        transparent 0px,
-        transparent 3px,
-        rgba(0,255,100,.025) 4px
-    );
+.logo{font-size:25px;font-weight:bold;letter-spacing:3px}
+.subtitle{color:#66aa88;font-size:12px;margin-top:8px}
+.status{
+ display:flex;flex-wrap:wrap;gap:15px;
+ margin-top:20px;font-size:12px;
 }
-
-.box {
-    width: 100%;
-    max-width: 650px;
-    background: rgba(8,17,13,.97);
-    border: 1px solid #00ff88;
-    border-radius: 12px;
-    padding: 24px;
-    box-shadow: 0 0 25px #00ff8820;
-    position: relative;
+.status span{color:#fff}
+.panel{
+ border:1px solid #00ff8845;
+ background:#08100c;padding:20px;margin-top:18px;
 }
-
-.header {
-    border-bottom: 1px solid #164d32;
-    padding-bottom: 18px;
-    margin-bottom: 20px;
+h3{font-size:14px;letter-spacing:2px;margin-top:0}
+input{
+ width:100%;padding:13px;background:#020503;
+ border:1px solid #00ff8860;color:#00ff88;
+ outline:none;font-family:inherit;margin:7px 0;
 }
-
-.logo {
-    font-size: 25px;
-    font-weight: bold;
-    letter-spacing: 3px;
-    text-shadow: 0 0 12px #00ff88;
+button{
+ background:#00ff88;color:#001b0c;border:0;
+ padding:12px 17px;font-family:inherit;
+ font-weight:bold;cursor:pointer;margin:5px 4px 5px 0;
 }
-
-.subtitle {
-    font-size: 11px;
-    color: #579d78;
-    margin-top: 7px;
-    letter-spacing: 2px;
+button:hover{background:#aaffcc}
+button.danger{background:#a52b2b;color:white}
+button:disabled{opacity:.4;cursor:not-allowed}
+#console{
+ height:260px;overflow-y:auto;background:#020503;
+ border:1px solid #174d32;padding:12px;
+ font-size:12px;line-height:1.8;
 }
-
-.statusbar {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-    background: #07140d;
-    border: 1px solid #174b30;
-    padding: 11px;
-    border-radius: 6px;
-    font-size: 11px;
-    margin-bottom: 20px;
-}
-
-.online {
-    color: #00ff88;
-}
-
-.offline {
-    color: #ff5555;
-}
-
-.section-title {
-    font-size: 12px;
-    color: #64b88a;
-    margin-bottom: 12px;
-    letter-spacing: 2px;
-}
-
-input, textarea {
-    width: 100%;
-    background: #030806;
-    border: 1px solid #20573a;
-    color: #00ff88;
-    border-radius: 6px;
-    padding: 14px;
-    outline: none;
-    margin-bottom: 12px;
-    font-size: 13px;
-}
-
-input:focus, textarea:focus {
-    border-color: #00ff88;
-    box-shadow: 0 0 10px #00ff8825;
-}
-
-textarea {
-    height: 190px;
-    resize: vertical;
-    line-height: 1.6;
-}
-
-button {
-    width: 100%;
-    padding: 13px;
-    border: 1px solid #00ff88;
-    border-radius: 6px;
-    background: #00351d;
-    color: #00ff88;
-    font-weight: bold;
-    cursor: pointer;
-    letter-spacing: 2px;
-    transition: .2s;
-    margin-bottom: 10px;
-}
-
-button:hover:not(:disabled) {
-    background: #00ff88;
-    color: #00150a;
-    box-shadow: 0 0 18px #00ff88;
-}
-
-button:disabled {
-    opacity: .4;
-    cursor: not-allowed;
-}
-
-.logout {
-    background: #260c0c;
-    border-color: #ff5555;
-    color: #ff7777;
-}
-
-.clear {
-    background: #111d17;
-    border-color: #47775b;
-}
-
-#panel {
-    display: none;
-}
-
-.terminal {
-    background: #020604;
-    border: 1px solid #174b30;
-    border-radius: 7px;
-    margin-top: 18px;
-    overflow: hidden;
-}
-
-.terminal-head {
-    padding: 10px;
-    background: #0b1a11;
-    border-bottom: 1px solid #174b30;
-    font-size: 11px;
-    display: flex;
-    justify-content: space-between;
-}
-
-.terminal-body {
-    height: 180px;
-    overflow-y: auto;
-    padding: 12px;
-    font-size: 12px;
-    line-height: 1.8;
-    overflow-wrap: anywhere;
-}
-
-.log {
-    color: #75bd91;
-}
-
-.log.success {
-    color: #00ff88;
-}
-
-.log.error {
-    color: #ff5555;
-}
-
-.log.info {
-    color: #8cbcff;
-}
-
-.cursor {
-    display: inline-block;
-    width: 7px;
-    height: 13px;
-    background: #00ff88;
-    animation: blink .8s infinite;
-}
-
-@keyframes blink {
-    50% { opacity: 0; }
-}
-
-.footer {
-    text-align: center;
-    color: #39694e;
-    font-size: 10px;
-    margin-top: 20px;
-    letter-spacing: 1px;
-}
-
-#msg {
-    font-size: 12px;
-    margin-top: 10px;
-}
-
-.ok { color: #00ff88; }
-.err { color: #ff5555; }
-
-@media(max-width:480px) {
-    .box { padding: 17px; }
-    .logo { font-size: 20px; }
-}
+.line{overflow-wrap:anywhere}
+.system{color:#8aa89a}
+.success{color:#00ff88}
+.error{color:#ff5555}
+.warning{color:#ffcc55}
+.hidden{display:none!important}
+#terminalInput{font-size:14px}
+.footer{text-align:center;color:#47745b;font-size:11px;margin:25px}
+.tag{color:#fff}
 </style>
 </head>
 
 <body>
+<div class="container">
 
-<div class="box">
+<header>
+ <div class="logo">AHZA TOWER</div>
+ <div class="subtitle">OWNER EXECUTOR // PRIVATE TERMINAL</div>
 
-    <div class="header">
-        <div class="logo">AHZA<span style="color:white">_</span>TOWER</div>
-        <div class="subtitle">OWNER EXECUTOR // PRIVATE TERMINAL</div>
-    </div>
+ <div class="status">
+  <div>SYSTEM: <span id="systemStatus">READY</span></div>
+  <div>AUTH: <span id="authStatus">OFFLINE</span></div>
+  <div>FIREBASE: <span id="firebaseStatus">CHECKING</span></div>
+  <div>OWNER: <span id="ownerStatus">UNKNOWN</span></div>
+ </div>
+</header>
 
-    <div class="statusbar">
-        <span>SYSTEM: <b class="online">READY</b></span>
-        <span>AUTH: <b id="authStatus">OFFLINE</b></span>
-        <span>FIREBASE: <b id="dbStatus">CHECKING</b></span>
-    </div>
+<section class="panel" id="loginPanel">
+ <h3>// OWNER AUTHENTICATION</h3>
+ <input id="email" type="email" placeholder="Owner Email">
+ <input id="password" type="password" placeholder="Owner Password">
+ <button id="loginButton" onclick="login()">LOGIN SYSTEM</button>
+ <p id="loginError" class="error"></p>
+</section>
 
-    <!-- LOGIN -->
-    <div id="login">
+<section class="panel hidden" id="commandPanel">
+ <h3>// LUA COMMAND TERMINAL</h3>
+ <p class="system">ROOT@AHZA-TOWER:~</p>
 
-        <div class="section-title">// OWNER AUTHENTICATION</div>
+ <input id="terminalInput"
+ placeholder="Type help for available commands"
+ onkeydown="if(event.key==='Enter')sendCommand()">
 
-        <input type="email" id="email" placeholder="OWNER EMAIL">
+ <button id="executeButton" onclick="sendCommand()">EXECUTE COMMAND</button>
+ <button onclick="clearConsole()">CLEAR TERMINAL</button>
+ <button class="danger" onclick="logout()">LOGOUT SYSTEM</button>
 
-        <input type="password" id="password" placeholder="PASSWORD">
+ <p class="system">
+ Available: help, announce [message], settime [0-24]
+ </p>
+</section>
 
-        <button id="btnLogin">[ LOGIN SYSTEM ]</button>
+<section class="panel">
+ <h3>// LIVE CONSOLE</h3>
+ <div id="console">
+  <div class="line system">[SYSTEM] AHZA TOWER TERMINAL STARTED</div>
+  <div class="line system">[SYSTEM] Waiting for owner authentication...</div>
+  <div class="line system">[SYSTEM] Console ready.</div>
+ </div>
+</section>
 
-        <div id="msg"></div>
+<section class="panel">
+ <h3>// COMMAND STATUS</h3>
+ <div id="commandStatus" class="system">Waiting for connection...</div>
+</section>
 
-    </div>
-
-    <!-- PANEL -->
-    <div id="panel">
-
-        <div class="section-title">// LUA COMMAND TERMINAL</div>
-
-        <textarea id="code" spellcheck="false"
-        placeholder="-- AHZA TOWER OWNER TERMINAL
--- Tulis perintah Lua di sini
-
-print('HELLO AHZA TOWER!')"></textarea>
-
-        <button id="btnExec">[ EXECUTE COMMAND ]</button>
-
-        <button class="clear" id="btnClear">[ CLEAR TERMINAL ]</button>
-
-        <button class="logout" id="btnLogout">[ LOGOUT SYSTEM ]</button>
-
-        <div class="terminal">
-
-            <div class="terminal-head">
-                <span>ROOT@AHZA-TOWER:~</span>
-                <span style="color:#00ff88">LIVE CONSOLE</span>
-            </div>
-
-            <div class="terminal-body" id="output">
-                <div class="log success">[SYSTEM] AHZA TOWER TERMINAL STARTED</div>
-                <div class="log">[SYSTEM] Waiting for owner authentication...</div>
-                <div class="log">[SYSTEM] Console ready.</div>
-                <span class="cursor"></span>
-            </div>
-
-        </div>
-
-        <div class="footer">
-            AHZA TOWER OWNER PANEL // LUAHUB
-            <br><br>
-            TEMPORARY OUTPUT MODE
-        </div>
-
-    </div>
+<div class="footer">
+ AHZA TOWER OWNER PANEL // LUAHUB<br>
+ PRIVATE OWNER INTERFACE
+</div>
 
 </div>
 
 <script>
+// ============================================
+// FIREBASE CONFIGURATION
+// ============================================
 
-// FIREBASE CONFIG
 const firebaseConfig = {
-    apiKey: "AIzaSyDuk4H-yUjH6Rfe0t2-UONGInS3VVw-TAU",
-    authDomain: "lua-hubdatabase.firebaseapp.com",
-    databaseURL: "https://lua-hubdatabase-default-rtdb.firebaseio.com",
-    projectId: "lua-hubdatabase",
-    storageBucket: "lua-hubdatabase.firebasestorage.app",
-    messagingSenderId: "3193158914",
-    appId: "1:3193158914:web:bf3bee84637a85737c961b"
+ apiKey: "ISI_FIREBASE_WEB_API_KEY",
+ authDomain: "lua-hubdatabase.firebaseapp.com",
+ databaseURL: "https://lua-hubdatabase-default-rtdb.firebaseio.com",
+ projectId: "lua-hubdatabase",
+ appId: "ISI_FIREBASE_APP_ID"
 };
+
+// GANTI dengan Firebase Authentication UID OWNER
+const OWNER_UID = "ISI_UID_FIREBASE_OWNER";
+
+// ============================================
 
 firebase.initializeApp(firebaseConfig);
 
@@ -333,157 +150,276 @@ const db = firebase.database();
 
 const $ = id => document.getElementById(id);
 
-function log(text, type = "") {
-    const output = $("output");
+let currentUser = null;
+let commandListener = null;
+let busy = false;
 
-    const line = document.createElement("div");
-    line.className = "log " + type;
+function log(message,type="system"){
+ const consoleBox=$("console");
+ const line=document.createElement("div");
+ line.className="line "+type;
 
-    const time = new Date().toLocaleTimeString("id-ID");
+ const time=new Date().toLocaleTimeString("id-ID");
+ line.textContent="["+time+"] "+message;
 
-    line.textContent = `[${time}] ${text}`;
-
-    const cursor = output.querySelector(".cursor");
-
-    if (cursor) cursor.remove();
-
-    output.appendChild(line);
-
-    const newCursor = document.createElement("span");
-    newCursor.className = "cursor";
-    output.appendChild(newCursor);
-
-    output.scrollTop = output.scrollHeight;
+ consoleBox.appendChild(line);
+ consoleBox.scrollTop=consoleBox.scrollHeight;
 }
 
-function loginMessage(text, success) {
-    $("msg").textContent = text;
-    $("msg").className = success ? "ok" : "err";
+function setStatus(id,value){
+ $(id).textContent=value;
 }
 
-// LOGIN
-$("btnLogin").onclick = async () => {
+function setFirebaseStatus(value){
+ setStatus("firebaseStatus",value);
+}
 
-    const email = $("email").value.trim();
-    const password = $("password").value;
+function showLogin(){
+ $("loginPanel").classList.remove("hidden");
+ $("commandPanel").classList.add("hidden");
+}
 
-    if (!email || !password) {
-        loginMessage("Email dan password harus diisi!", false);
-        return;
-    }
+function showTerminal(){
+ $("loginPanel").classList.add("hidden");
+ $("commandPanel").classList.remove("hidden");
+}
 
-    $("btnLogin").disabled = true;
-    loginMessage("Authenticating...", true);
+function lockButtons(state){
+ busy=state;
+ $("executeButton").disabled=state;
+ $("loginButton").disabled=state;
+}
 
-    try {
-        await auth.signInWithEmailAndPassword(email, password);
-    } catch (error) {
-        loginMessage("LOGIN FAILED: " + error.message, false);
-    } finally {
-        $("btnLogin").disabled = false;
-    }
-};
-
-// LOGOUT
-$("btnLogout").onclick = async () => {
-
-    try {
-        await auth.signOut();
-    } catch (error) {
-        log("Logout error: " + error.message, "error");
-    }
-};
-
-// AUTH STATE
-auth.onAuthStateChanged(user => {
-
-    $("login").style.display = user ? "none" : "block";
-    $("panel").style.display = user ? "block" : "none";
-
-    $("authStatus").textContent = user ? "ONLINE" : "OFFLINE";
-    $("authStatus").className = user ? "online" : "offline";
-
-    if (user) {
-        log("OWNER AUTHENTICATED", "success");
-        log("Welcome to AHZA TOWER Owner Terminal.", "success");
-    } else {
-        log("Owner session closed.", "info");
-    }
-});
-
+// ============================================
 // FIREBASE CONNECTION
-db.ref(".info/connected").on("value", snapshot => {
+// ============================================
 
-    const connected = snapshot.val() === true;
-
-    $("dbStatus").textContent = connected ? "CONNECTED" : "DISCONNECTED";
-    $("dbStatus").className = connected ? "online" : "offline";
-
+db.ref(".info/connected").on("value",snapshot=>{
+ const connected=snapshot.val()===true;
+ setFirebaseStatus(connected?"CONNECTED":"DISCONNECTED");
+ if(connected) log("Firebase Realtime Database connected","success");
 });
 
-// EXECUTE
-$("btnExec").onclick = async () => {
+// ============================================
+// LOGIN
+// ============================================
 
-    const code = $("code").value.trim();
-    const button = $("btnExec");
+async function login(){
+ const email=$("email").value.trim();
+ const password=$("password").value;
 
-    if (!auth.currentUser) {
-        log("Authentication required!", "error");
-        return;
-    }
+ $("loginError").textContent="";
 
-    if (!code) {
-        log("ERROR: Command is empty!", "error");
-        return;
-    }
+ if(!email||!password){
+  $("loginError").textContent="Email dan password wajib diisi.";
+  return;
+ }
 
-    button.disabled = true;
-    button.textContent = "[ SENDING... ]";
+ lockButtons(true);
 
-    log("Preparing Lua command...", "info");
+ try{
+  await auth.signInWithEmailAndPassword(email,password);
+ }catch(error){
+  $("loginError").textContent=error.message;
+  log("Login gagal: "+error.message,"error");
+ }finally{
+  lockButtons(false);
+ }
+}
 
-    try {
+// ============================================
+// AUTHENTICATION LISTENER
+// ============================================
 
-        const commandRef = db.ref("commands/last");
+auth.onAuthStateChanged(async user=>{
+ if(commandListener){
+  db.ref("commands").off("child_changed",commandListener);
+  commandListener=null;
+ }
 
-        const command = {
-            id: Date.now(),
-            code: code,
-            status: "pending",
-            sender: auth.currentUser.uid,
-            createdAt: firebase.database.ServerValue.TIMESTAMP
-        };
+ currentUser=null;
 
-        await commandRef.set(command);
+ if(!user){
+  showLogin();
+  setStatus("authStatus","OFFLINE");
+  setStatus("ownerStatus","UNKNOWN");
+  log("Waiting for owner authentication...");
+  return;
+ }
 
-        log("Command successfully uploaded to Firebase.", "success");
-        log("Command ID: " + command.id, "info");
-        log("Waiting for game server response...", "info");
+ if(!OWNER_UID||OWNER_UID==="ISI_UID_FIREBASE_OWNER"||
+    user.uid!==OWNER_UID){
+  log("Access denied: account is not authorized.","error");
+  await auth.signOut();
+  return;
+ }
 
-        log("TEMP OUTPUT: Command sent. Execution not yet confirmed.", "info");
+ currentUser=user;
 
-    } catch (error) {
+ setStatus("authStatus","ONLINE");
+ setStatus("ownerStatus","VERIFIED");
+ showTerminal();
 
-        log("SEND FAILED: " + error.message, "error");
+ log("Owner authenticated successfully.","success");
+ log("Welcome to AHZA TOWER OWNER TERMINAL.","success");
 
-    } finally {
+ listenCommandStatus();
+});
 
-        button.disabled = false;
-        button.textContent = "[ EXECUTE COMMAND ]";
+// ============================================
+// COMMAND HELP
+// ============================================
 
-    }
-};
+function showHelp(){
+ log("AVAILABLE COMMANDS:","success");
+ log("help - Show available commands");
+ log("announce [message] - Send announcement");
+ log("settime [0-24] - Set game clock");
+}
 
-// CLEAR
-$("btnClear").onclick = () => {
+// ============================================
+// SEND COMMAND
+// ============================================
 
-    $("output").innerHTML =
-        '<div class="log success">[SYSTEM] TERMINAL CLEARED</div><span class="cursor"></span>';
+async function sendCommand(){
+ if(busy||!currentUser){
+  log("Please login first.","error");
+  return;
+ }
 
-};
+ const input=$("terminalInput").value.trim();
+ if(!input)return;
 
+ $("terminalInput").value="";
+
+ const parts=input.split(" ");
+ const command=parts.shift().toLowerCase();
+ const argument=parts.join(" ").trim();
+
+ if(command==="help"){
+  showHelp();
+  return;
+ }
+
+ let payload={};
+ let type="";
+
+ if(command==="announce"){
+  if(!argument){
+   log("Usage: announce [message]","warning");
+   return;
+  }
+
+  if(argument.length>200){
+   log("Message maximum is 200 characters.","error");
+   return;
+  }
+
+  type="announce";
+  payload.message=argument;
+
+ }else if(command==="settime"){
+  const hour=Number(argument);
+
+  if(argument===""||!Number.isFinite(hour)||hour<0||hour>24){
+   log("Usage: settime [0-24]","warning");
+   return;
+  }
+
+  type="settime";
+  payload.hour=hour;
+
+ }else{
+  log("Unknown command. Type help.","error");
+  return;
+ }
+
+ lockButtons(true);
+
+ try{
+  const ref=db.ref("commands").push();
+
+  await ref.set({
+   id:ref.key,
+   type:type,
+   payload:payload,
+   status:"pending",
+   ownerUid:currentUser.uid,
+   createdAt:firebase.database.ServerValue.TIMESTAMP
+  });
+
+  log("Command submitted: "+type,"success");
+  log("Command ID: "+ref.key,"system");
+
+  $("commandStatus").textContent=
+   "Command "+ref.key+" submitted. Waiting for game server.";
+
+ }catch(error){
+  log("Failed to send: "+error.message,"error");
+  $("commandStatus").textContent="FAILED";
+ }finally{
+  lockButtons(false);
+ }
+}
+
+// ============================================
+// LIVE COMMAND STATUS
+// ============================================
+
+function listenCommandStatus(){
+ if(!currentUser)return;
+
+ commandListener=snapshot=>{
+  const data=snapshot.val();
+  if(!data)return;
+
+  if(data.ownerUid!==currentUser.uid)return;
+
+  const status=data.status||"unknown";
+
+  $("commandStatus").textContent=
+   "ID: "+data.id+" | STATUS: "+status;
+
+  if(status==="executed"){
+   log("Game server executed command: "+data.id,"success");
+  }else if(status==="failed"){
+   log("Game server failed command: "+data.id,"error");
+  }
+ };
+
+ db.ref("commands").on("child_changed",commandListener);
+}
+
+// ============================================
+// CLEAR CONSOLE
+// ============================================
+
+function clearConsole(){
+ $("console").innerHTML="";
+ log("Console cleared.","success");
+}
+
+// ============================================
+// LOGOUT
+// ============================================
+
+async function logout(){
+ if(!currentUser)return;
+
+ try{
+  await auth.signOut();
+  log("Owner logged out.","warning");
+ }catch(error){
+  log("Logout failed: "+error.message,"error");
+ }
+}
+
+// ============================================
+// INITIALIZATION
+// ============================================
+
+setFirebaseStatus("INITIALIZING");
+log("AHZA TOWER OWNER TERMINAL INITIALIZED");
 </script>
-
 </body>
 </html>
-```
