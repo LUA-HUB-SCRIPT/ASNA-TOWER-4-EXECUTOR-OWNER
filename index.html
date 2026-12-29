@@ -60,6 +60,17 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .warning{color:#ffcc55}
 .hidden{display:none!important}
 #terminalInput{font-size:14px}
+.history-box{
+ display:flex;flex-wrap:wrap;gap:6px;
+ margin-top:10px;
+}
+.history-chip{
+ background:#040a07;border:1px solid #00ff8840;
+ color:#9effcf;padding:6px 10px;font-size:11px;
+ cursor:pointer;max-width:100%;overflow:hidden;
+ text-overflow:ellipsis;white-space:nowrap;
+}
+.history-chip:hover{background:#123826}
 .footer{text-align:center;color:#47745b;font-size:11px;margin:25px}
 .tag{color:#fff}
 </style>
@@ -92,15 +103,18 @@ button:disabled{opacity:.4;cursor:not-allowed}
 
 <section class="panel hidden" id="commandPanel">
  <h3>// LUA COMMAND TERMINAL</h3>
- <p class="system">ROOT@AHZA-TOWER:~</p>
+ <p class="system">ROOT@AHZA-TOWER:~ (Panah Atas/Bawah untuk riwayat, klik chip untuk isi ulang)</p>
 
  <input id="terminalInput"
  placeholder="Type help for available commands"
- onkeydown="if(event.key==='Enter')sendCommand()">
+ onkeydown="handleTerminalKey(event)">
 
  <button id="executeButton" onclick="sendCommand()">EXECUTE COMMAND</button>
+ <button class="secondary" onclick="clearInputBox()">CLEAR INPUT</button>
  <button onclick="clearConsole()">CLEAR TERMINAL</button>
  <button class="danger" onclick="logout()">LOGOUT SYSTEM</button>
+
+ <div id="historyList" class="history-box"></div>
 
  <p class="system">
  Available: help, announce [message], settime [0-24], resetpass [email], require(id):Method("target") / req require(id):Method("target") / req [id] [target]
@@ -157,6 +171,9 @@ let commandQuery = null;
 let commandListener = null;
 let busy = false;
 
+let commandHistory = [];
+let historyIndex = -1;
+
 function log(message,type="system"){
  const consoleBox=$("console");
  const line=document.createElement("div");
@@ -192,6 +209,61 @@ function lockButtons(state){
  $("executeButton").disabled=state;
  $("loginButton").disabled=state;
  $("resetButton").disabled=state;
+}
+
+function clearInputBox(){
+ $("terminalInput").value="";
+ $("terminalInput").focus();
+ historyIndex=-1;
+}
+
+function pushHistory(cmdText){
+ if(!cmdText)return;
+ if(commandHistory[0]!==cmdText){
+  commandHistory.unshift(cmdText);
+  if(commandHistory.length>15)commandHistory.pop();
+ }
+ historyIndex=-1;
+ renderHistory();
+}
+
+function renderHistory(){
+ const box=$("historyList");
+ box.innerHTML="";
+ commandHistory.forEach(cmd=>{
+  const chip=document.createElement("div");
+  chip.className="history-chip";
+  chip.title=cmd;
+  chip.textContent=cmd;
+  chip.onclick=()=>{
+   $("terminalInput").value=cmd;
+   $("terminalInput").focus();
+  };
+  box.appendChild(chip);
+ });
+}
+
+function handleTerminalKey(event){
+ if(event.key==="Enter"){
+  event.preventDefault();
+  sendCommand();
+  return;
+ }
+
+ if(event.key==="ArrowUp" && commandHistory.length>0){
+  event.preventDefault();
+  historyIndex=Math.min(historyIndex+1, commandHistory.length-1);
+  $("terminalInput").value=commandHistory[historyIndex];
+ }else if(event.key==="ArrowDown"){
+  event.preventDefault();
+  if(historyIndex<=0){
+   historyIndex=-1;
+   $("terminalInput").value="";
+  }else{
+   historyIndex-=1;
+   $("terminalInput").value=commandHistory[historyIndex];
+  }
+ }
 }
 
 // ============================================
@@ -350,7 +422,8 @@ async function sendCommand(){
  const input=$("terminalInput").value.trim();
  if(!input)return;
 
- $("terminalInput").value="";
+ // Teks input dibiarkan tetap ada dan disimpan ke riwayat agar tidak hilang
+ pushHistory(input);
 
  let command="";
  let argument="";
