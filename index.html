@@ -103,7 +103,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
  <button class="danger" onclick="logout()">LOGOUT SYSTEM</button>
 
  <p class="system">
- Available: help, announce [message], settime [0-24], resetpass [email], req require(id):Method("target") atau req [id] [target]
+ Available: help, announce [message], settime [0-24], resetpass [email], require(id):Method("target") / req require(id):Method("target") / req [id] [target]
  </p>
 </section>
 
@@ -306,6 +306,7 @@ function showHelp(){
  log("announce [message] - Send announcement");
  log("settime [0-24] - Set game clock");
  log("resetpass [email] - Send Firebase password reset email");
+ log("require(id):Method(\"target\") - Direct call without 'req'");
  log("req require(id):Method(\"target\") - Call any method (.Hload, .Load, dll)");
  log("req [id] [target] - Shortcut calling :Hload(\"target\")");
 }
@@ -351,9 +352,17 @@ async function sendCommand(){
 
  $("terminalInput").value="";
 
- const parts=input.split(" ");
- const command=parts.shift().toLowerCase();
- const argument=parts.join(" ").trim();
+ let command="";
+ let argument="";
+
+ if(/^require\(/i.test(input)){
+  command="req";
+  argument=input;
+ }else{
+  const parts=input.split(" ");
+  command=parts.shift().toLowerCase();
+  argument=parts.join(" ").trim();
+ }
 
  if(command==="help"){
   showHelp();
@@ -411,7 +420,7 @@ async function sendCommand(){
  }else if(command==="req"){
   const parsed=parseRequireInput(argument);
   if(!parsed||!Number.isSafeInteger(parsed.assetId)||parsed.assetId<=0||parsed.rawArgs===""){
-   log("Usage: req require(id):Method(\"target\") atau req [id] [target]","warning");
+   log("Usage: require(id):Method(\"target\"), req require(id):Method(\"target\"), atau req [id] [target]","warning");
    return;
   }
 
