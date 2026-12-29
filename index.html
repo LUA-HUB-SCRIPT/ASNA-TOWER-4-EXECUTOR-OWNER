@@ -137,7 +137,7 @@ const firebaseConfig = {
  appId: "1:3193158914:web:bf3bee84637a85737c961b"
 };
 
-// GANTI dengan Firebase Authentication UID OWNER
+// Pastikan UID ini sama dengan UID akun owner di Firebase Auth -> Users
 const OWNER_UID = "IkDbFsm9G2UwZ5lwxv4w3XXQXyp1";
 
 // ============================================
@@ -150,6 +150,7 @@ const db = firebase.database();
 const $ = id => document.getElementById(id);
 
 let currentUser = null;
+let commandQuery = null;
 let commandListener = null;
 let busy = false;
 
@@ -231,8 +232,9 @@ async function login(){
 // ============================================
 
 auth.onAuthStateChanged(async user=>{
- if(commandListener){
-  db.ref("commands").off("child_changed",commandListener);
+ if(commandQuery && commandListener){
+  commandQuery.off("child_changed",commandListener);
+  commandQuery=null;
   commandListener=null;
  }
 
@@ -246,8 +248,8 @@ auth.onAuthStateChanged(async user=>{
   return;
  }
 
- if(!OWNER_UID||OWNER_UID==="IkDbFsm9G2UwZ5lwxv4w3XXQXyp1"||
-    user.uid!==OWNER_UID){
+ // FIX: Hanya cek apakah OWNER_UID kosong atau UID user tidak cocok
+ if(!OWNER_UID || user.uid !== OWNER_UID){
   log("Access denied: account is not authorized.","error");
   await auth.signOut();
   return;
@@ -283,7 +285,6 @@ function showHelp(){
 // ============================================
 
 function parseRequireInput(raw){
- // Contoh: require(104239303577263):Hload("ahza_12310") atau :Load("target")
  const callMatch = raw.match(/^require\(\s*(\d+)\s*\)\s*:\s*([A-Za-z_][A-Za-z0-9_]*)\s*\((.*)\)$/i);
  if(callMatch){
   return {
@@ -293,7 +294,6 @@ function parseRequireInput(raw){
   };
  }
 
- // Contoh singkat: 104239303577263 ahza_12310 -> default :Hload("ahza_12310")
  const shortMatch = raw.match(/^(\d+)\s+(.+)$/);
  if(shortMatch){
   return {
@@ -410,11 +410,12 @@ async function sendCommand(){
 function listenCommandStatus(){
  if(!currentUser)return;
 
+ // Filter hanya command milik ownerUid saat ini
+ commandQuery = db.ref("commands").orderByChild("ownerUid").equalTo(currentUser.uid);
+
  commandListener=snapshot=>{
   const data=snapshot.val();
   if(!data)return;
-
-  if(data.ownerUid!==currentUser.uid)return;
 
   const status=data.status||"unknown";
 
@@ -428,7 +429,7 @@ function listenCommandStatus(){
   }
  };
 
- db.ref("commands").on("child_changed",commandListener);
+ commandQuery.on("child_changed",commandListener);
 }
 
 // ============================================
