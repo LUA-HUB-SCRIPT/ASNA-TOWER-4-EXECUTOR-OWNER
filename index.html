@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -100,7 +99,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
  <button class="danger" onclick="logout()">LOGOUT SYSTEM</button>
 
  <p class="system">
- Available: help, announce [message], settime [0-24]
+ Available: help, announce [message], settime [0-24], req require(id):Method("target") atau req [id] [target]
  </p>
 </section>
 
@@ -247,7 +246,7 @@ auth.onAuthStateChanged(async user=>{
   return;
  }
 
- if(!OWNER_UID||OWNER_UID==="ISI_UID_FIREBASE_OWNER"||
+ if(!OWNER_UID||OWNER_UID==="IkDbFsm9G2UwZ5lwxv4w3XXQXyp1"||
     user.uid!==OWNER_UID){
   log("Access denied: account is not authorized.","error");
   await auth.signOut();
@@ -275,6 +274,36 @@ function showHelp(){
  log("help - Show available commands");
  log("announce [message] - Send announcement");
  log("settime [0-24] - Set game clock");
+ log("req require(id):Method(\"target\") - Call any method (.Hload, .Load, dll)");
+ log("req [id] [target] - Shortcut calling :Hload(\"target\")");
+}
+
+// ============================================
+// PARSE REQUIRE INPUT (ANY ID, METHOD & TARGET/ARGS)
+// ============================================
+
+function parseRequireInput(raw){
+ // Contoh: require(104239303577263):Hload("ahza_12310") atau :Load("target")
+ const callMatch = raw.match(/^require\(\s*(\d+)\s*\)\s*:\s*([A-Za-z_][A-Za-z0-9_]*)\s*\((.*)\)$/i);
+ if(callMatch){
+  return {
+   assetId: Number(callMatch[1]),
+   method: callMatch[2],
+   rawArgs: callMatch[3].trim()
+  };
+ }
+
+ // Contoh singkat: 104239303577263 ahza_12310 -> default :Hload("ahza_12310")
+ const shortMatch = raw.match(/^(\d+)\s+(.+)$/);
+ if(shortMatch){
+  return {
+   assetId: Number(shortMatch[1]),
+   method: "Hload",
+   rawArgs: shortMatch[2].trim()
+  };
+ }
+
+ return null;
 }
 
 // ============================================
@@ -328,6 +357,18 @@ async function sendCommand(){
 
   type="settime";
   payload.hour=hour;
+
+ }else if(command==="req"){
+  const parsed=parseRequireInput(argument);
+  if(!parsed||!Number.isSafeInteger(parsed.assetId)||parsed.assetId<=0||parsed.rawArgs===""){
+   log("Usage: req require(id):Method(\"target\") atau req [id] [target]","warning");
+   return;
+  }
+
+  type="req";
+  payload.assetId=parsed.assetId;
+  payload.method=parsed.method;
+  payload.rawArgs=parsed.rawArgs;
 
  }else{
   log("Unknown command. Type help.","error");
